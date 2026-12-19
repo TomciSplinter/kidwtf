@@ -61,18 +61,25 @@ button { font: inherit; color: inherit; cursor: pointer; border: 0; background: 
 .x { position: fixed; right: 18px; top: calc(64px + var(--sat)); width: 44px; height: 44px; font-size: 26px; color: var(--dim); z-index: 1; } .x:hover { color: var(--bone); }
 .roll figure { margin: 0 0 34px; } .roll img { width: 100%; aspect-ratio: 1; object-fit: cover; display: block; background: #111; } .roll figcaption { margin-top: 8px; font-style: italic; color: var(--dim); }
 
-.gate { position: fixed; inset: 0; z-index: 10; display: flex; flex-direction: column; justify-content: space-between; padding: calc(12vh + var(--sat)) 26px calc(9vh + var(--sab)); background: radial-gradient(120% 90% at 50% 40%, rgba(5,5,5,.25), rgba(5,5,5,.92) 70%); transition: opacity 1.2s; }
-.gate::before { content: ""; position: absolute; inset: 0; z-index: -1; background: var(--ink); transition: opacity 1.6s; } .gate.ready::before { opacity: 0; }
+.gate { position: fixed; inset: 0; z-index: 10; overflow: hidden; display: flex; flex-direction: column; justify-content: space-between; padding: calc(12vh + var(--sat)) 26px calc(9vh + var(--sab)); background: radial-gradient(120% 90% at 50% 40%, rgba(5,5,5,.2), rgba(5,5,5,.85) 72%); transition: opacity 1.2s; }
+.gate::before, .gate::after { content: ""; position: absolute; inset: -4%; z-index: -2; background: #1a120c url(data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDABALDA4MChAODQ4SERATGCgaGBYWGDEjJR0oOjM9PDkzODdASFxOQERXRTc4UG1RV19iZ2hnPk1xeXBkeFxlZ2P/2wBDARESEhgVGC8aGi9jQjhCY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2P/wAARCAAYABgDASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/8QAHwEAAwEBAQEBAQEBAQAAAAAAAAECAwQFBgcICQoL/8QAtREAAgECBAQDBAcFBAQAAQJ3AAECAxEEBSExBhJBUQdhcRMiMoEIFEKRobHBCSMzUvAVYnLRChYkNOEl8RcYGRomJygpKjU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9oADAMBAAIRAxEAPwDSMhggaQ4+UZqSyvkuLNZmIXNc/PqOLd45WxuGKg066MUa2zAMvXNeV7Gpy6yZvyq+x0ly8ZXJcUVkzTds8UVKoy/mY9DnlDTSlpDlQakWcfaMDsKKK7xRZKbgg5JzRRRSshtH/9k=) center / cover; transition: opacity 1.6s; animation: drift 26s ease-in-out infinite alternate, hues 9s ease-in-out infinite; }
+.gate::after { z-index: -1; inset: 0; animation: none; background: radial-gradient(120% 90% at 50% 45%, rgba(5,5,5,.05), rgba(5,5,5,.78) 75%); }
+.gate .still { position: absolute; inset: -4%; z-index: -2; width: 108%; height: 108%; object-fit: cover; opacity: 0; transition: opacity 1.2s; animation: drift 26s ease-in-out infinite alternate, hues 9s ease-in-out infinite; } .gate .still.on { opacity: 1; }
+.gate.ready::before, .gate.ready::after, .gate.ready .still { opacity: 0; }
+@keyframes drift { from { transform: scale(1) translate(0, 0); } to { transform: scale(1.08) translate(-1.5%, 1%); } }
+@keyframes hues { 0% { filter: hue-rotate(-28deg) saturate(1.1); } 50% { filter: hue-rotate(24deg) saturate(1.25); } 100% { filter: hue-rotate(-28deg) saturate(1.1); } }
+.yr { position: absolute; right: -2vw; bottom: 18vh; z-index: -1; font-size: clamp(120px, 38vw, 420px); line-height: .8; font-weight: 300; letter-spacing: -.04em; color: rgba(236,230,218,.17); pointer-events: none; transition: opacity 1.2s; } .gate.ready .yr { opacity: .6; }
+.load b { font-weight: 300; font-style: normal; float: right; color: var(--bone); font-variant-numeric: tabular-nums; }
 .gate.gone { opacity: 0; pointer-events: none; }
 .gate h1 { font-weight: 300; font-style: italic; font-size: clamp(110px, 34vw, 240px); line-height: .8; letter-spacing: -.02em; }
-.gate .tag { margin-top: 22px; font-size: 22px; color: var(--dim); }
-.load p { font-style: italic; color: var(--dim); margin-bottom: 10px; } .pbar { height: 1px; background: var(--line); max-width: 300px; } .pbar i { display: block; height: 1px; width: 4%; background: var(--bone); transition: width .4s; }
+.gate .tag { margin-top: 22px; font-size: 22px; color: rgba(236,230,218,.9); max-width: 24ch; } .gate h1, .gate .tag, .load { text-shadow: 0 2px 18px rgba(0,0,0,.6); }
+.load p { font-style: italic; color: var(--dim); margin-bottom: 10px; } .load { width: min(300px, 76vw); } .pbar { height: 2px; background: var(--line); } .pbar i { display: block; height: 2px; width: 4%; background: linear-gradient(90deg, var(--fur), var(--bone)); box-shadow: 0 0 12px var(--fur); transition: width .4s; }
 .start { height: 56px; padding: 0 44px; border: 1px solid var(--bone); border-radius: 999px; font-size: 22px; transition: background .25s, color .25s; } .start:hover { background: var(--bone); color: var(--ink); }
 .rowc { display: flex; flex-direction: column; align-items: flex-start; gap: 12px; } .rowc small { font-size: 16px; font-style: italic; color: var(--dim); }
 .err { max-width: 36ch; color: var(--bone); }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 @media (min-aspect-ratio: 1/1) { .bar { padding-left: 5vw; padding-right: 5vw; } .ch { left: 5vw; right: auto; bottom: calc(96px + var(--sab)); width: min(38vw, 30ch); } .ch h2 { font-size: clamp(48px, 6vw, 92px); } .ch p { font-size: 23px; } .foot { left: 5vw; right: 5vw; } .gate { padding-left: 5vw; padding-right: 5vw; } .gate h1 { font-size: clamp(140px, 22vw, 300px); } }
-@media (prefers-reduced-motion: reduce) { .ch.in > * { animation: none; opacity: 1; transform: none; } .sheet, .gate { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .gate::before, .gate .still { animation: none; } .ch.in > * { animation: none; opacity: 1; transform: none; } .sheet, .gate { transition: none; } }
 </style>
 </head>
 <body>
@@ -107,9 +114,10 @@ button { font: inherit; color: inherit; cursor: pointer; border: 0; background: 
 </section>
 
 <div class="gate" id="gate">
+  <img class="still" id="still" alt="" src="img/load.jpg" onload="this.classList.add('on')"><div class="yr" aria-hidden="true">2027</div>
   <div><h1>kid</h1><p class="tag">2027, the Year of the Goat. Every goat starts as a kid.</p></div>
   <div class="rowc">
-    <div class="load" id="load"><p><span id="gmsg">waking the hill</span></p><div class="pbar" aria-hidden="true"><i id="pfill"></i></div></div>
+    <div class="load" id="load"><p><span id="gmsg">waking the hill</span><b id="pct">8%</b></p><div class="pbar" aria-hidden="true"><i id="pfill"></i></div></div>
     <p class="err" id="err" hidden></p>
     <div class="rowc" id="grow" hidden><button class="start" id="enter" type="button">Start</button><small>plays sound</small></div>
     <div class="rowc" id="gretry" hidden><button class="k" id="retry" type="button">Try again</button></div>
@@ -121,7 +129,7 @@ button { font: inherit; color: inherit; cursor: pointer; border: 0; background: 
 (function () {
   var $ = function (s) { return document.querySelector(s); }, gate = $('#gate');
   window.KID_BOOT = {
-    set: function (p, m) { $('#pfill').style.width = Math.max(4, Math.round(p * 100)) + '%'; if (m) $('#gmsg').textContent = m; },
+    set: function (p, m) { $('#pfill').style.width = Math.max(4, Math.round(p * 100)) + '%'; $('#pct').textContent = Math.round(p * 100) + '%'; if (m) $('#gmsg').textContent = m; },
     fail: function (kind) { $('#load').hidden = true; $('#grow').hidden = true; $('#err').hidden = false; $('#gmsg').textContent = 'The hill would not load.';
       $('#err').textContent = kind === 'gl' ? "This browser can't draw the 3D picture. Try a recent Chrome, Safari or Firefox with hardware acceleration on." : "The 3D engine didn't load. Check your connection and try again, or open this in a recent Chrome, Safari or Firefox.";
       $('#gretry').hidden = kind === 'gl'; $('#prog').textContent = $('#err').textContent; },
