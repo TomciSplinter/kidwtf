@@ -136,11 +136,11 @@ addEventListener('resize', resize); resize();
 
 /* ---------- walking the loop ---------- */
 const CH = [
-  { u: 0, n: 'I', t: 'the hill', l: 'A small animal on a large hill. He has been walking since morning.' },
-  { u: U.gate, n: 'II', t: 'the gate', l: 'Somebody built this and left. He goes through it anyway.' },
-  { u: U.stones, n: 'III', t: 'the stones', l: 'Older than the path. He counts them every time and gets a different number.' },
-  { u: U.field, n: 'IV', t: 'the field', l: 'The wind does most of the talking here.' },
-  { u: U.edge, n: 'V', t: 'the edge', l: 'This is as far as the hill goes. Tomorrow he will find out what is past it.' },
+  { u: 0, n: 'I', t: 'the kid', l: '2027 is the Year of the Goat. This is the goat, while he is still a kid.' },
+  { u: U.gate, n: 'II', t: 'the gate', l: 'Every year comes in through a gate. His opens on 6 February 2027.' },
+  { u: U.stones, n: 'III', t: 'the stones', l: 'Twelve animals take a year each. The stones are for the ones who went before him.' },
+  { u: U.field, n: 'IV', t: 'the fire', l: 'A Fire Goat year, the calendar says. For now the fire is only the evening on the grass.' },
+  { u: U.edge, n: 'V', t: 'the edge', l: 'From here he can see next year. It is his.' },
 ];
 let state = 'gate', T = 0, last = 0, station = 0, u = .985, v = 0, gear = 0, chap = -1, yaw = 2.6, pitch = .16, yawT = 2.6, fade = 1, fadeTo = 0, jump = null, touched = false, enterT = 0, gateK = 1, stepPh = 0, laps = 0;
 const kp = new THREE.Vector3(), tan = new THREE.Vector3(), cp = new THREE.Vector3(), look = new THREE.Vector3();
