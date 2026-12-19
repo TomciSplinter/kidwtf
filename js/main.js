@@ -39,7 +39,19 @@ const glb = async url => { try { const j = await (await fetch(url)).json(), raw 
     const g = await new Promise((res, rej) => gltf.parse(out.buffer, 'glb/', res, rej)); tick('setting the stones'); return g; } catch (e) { console.error(url, e); tick(); return null; } };
 const [tGrass, tDirt, tRock, sky, env, gKid, gIdle, gStone, gArch, gTree, gRock] = await Promise.all([tex('img/grass.jpg', 1), tex('img/dirt.jpg', 1), tex('img/rock.jpg', 1), tex('img/sky.jpg'), tex('img/env.jpg'),
   glb('glb/kid.json'), glb('glb/kid_idle.json'), glb('glb/stone.json'), glb('glb/arch.json'), glb('glb/tree.json'), glb('glb/boulder.json')]);
-sky.mapping = env.mapping = THREE.EquirectangularReflectionMapping; scene.background = sky; scene.backgroundIntensity = 1.15;
+env.mapping = THREE.EquirectangularReflectionMapping; sky.wrapS = THREE.RepeatWrapping; sky.minFilter = THREE.LinearFilter;
+// the sky is the photograph, but its colours will not hold still: the hue turns slowly and ripples through the clouds in bands
+const skyU = { tS: { value: sky }, uT: { value: 0 }, uH: { value: 0 } };
+{ const m = new THREE.Mesh(new THREE.SphereGeometry(700, 48, 32), new THREE.ShaderMaterial({ side: THREE.BackSide, depthWrite: false, fog: false, uniforms: skyU,
+    vertexShader: 'varying vec3 vD; void main(){ vD = position; vec4 p = projectionMatrix * viewMatrix * vec4(position + cameraPosition, 1.); gl_Position = p.xyww; }',
+    fragmentShader: `uniform sampler2D tS; uniform float uT, uH; varying vec3 vD;
+      vec3 hue(vec3 c, float a){ const vec3 k = vec3(.57735); float ca = cos(a), sa = sin(a); return c * ca + cross(k, c) * sa + k * dot(k, c) * (1. - ca); }
+      void main(){ vec3 d = normalize(vD); vec2 uv = vec2(atan(d.z, d.x) / 6.2831853 + .5, asin(clamp(d.y, -1., 1.)) / 3.14159265 + .5); vec3 c = texture2D(tS, uv).rgb;
+        float w = sin(d.y * 9. - uT * 1.7 + sin(uv.x * 25. + uT * .9) * 1.2) * .5 + sin(uv.x * 37.7 + d.y * 5. + uT * 2.3) * .3 + sin(uT * 7.) * .12;
+        float l = dot(c, vec3(.3, .55, .15)); c = hue(c, uH + w * 1.5 * smoothstep(-.05, .25, d.y)); c = mix(vec3(l), c, 1.25 + .35 * sin(uT * 3.1 + d.y * 14.)); c *= 1. + .1 * sin(uT * 5.3 + uv.x * 50.);
+        gl_FragColor = vec4(max(c, 0.) * 1.15, 1.); }` }));
+  m.frustumCulled = false; m.renderOrder = -10; scene.add(m); }
+const HAZE0 = HAZE.clone(), SUN0 = new THREE.Color(0xffcf9a);
 { const pm = new THREE.PMREMGenerator(renderer); scene.environment = pm.fromEquirectangular(env).texture; scene.environmentIntensity = .85; pm.dispose(); }
 // the sun is where it is in the photograph
 const SUN_A = (.55 - .5) * Math.PI * 2, SUN_E = 14.5 * Math.PI / 180, sunDir = new THREE.Vector3(Math.cos(SUN_A) * Math.cos(SUN_E), Math.sin(SUN_E), Math.sin(SUN_A) * Math.cos(SUN_E));
@@ -65,6 +77,10 @@ const U = { gate: .13, stones: .30, field: .52, edge: .76 };
 { const p = at(U.gate), t = curve.getTangentAt(U.gate); prop(gArch, 4.6, p.x, p.z, Math.atan2(t.x, t.z), .06); blocked.push([p.x, p.z, .4]); }
 { const c = at(U.stones); for (let i = 0; i < 9; i++) { const a = i / 9 * Math.PI * 2 + .3, r = 6.2 + R() * .6, x = c.x + Math.cos(a) * r, z = c.z + Math.sin(a) * r; if (pathDist(x, z) < 1.6) continue; const s = prop(gStone, 2.6 + R() * 1.6, x, z, R() * 6, .12); if (s) { s.rotation.z = (R() - .5) * .16; s.rotation.x = (R() - .5) * .12; } blocked.push([x, z, 1]); } }
 prop(gTree, 9.5, 2, -1, 1.2, .04); blocked.push([2, -1, 1.4]);
+// the start of the walk: waymarkers either side of the path, a fallen ring, a second tree, rocks in the grass
+for (const [du, side, kind, size] of [[-.035, 2.6, 's', 3.4], [-.035, -2.6, 's', 3.1], [-.012, 4.2, 'r', 1.6], [-.005, -3.4, 'r', 1.1], [.008, 3.1, 's', 2.2], [.014, -5.5, 't', 6.2], [.022, -2.4, 'r', .9], [.03, 2.8, 'r', 2.2], [.038, -3.2, 's', 2.8], [.05, 4.6, 's', 3.8], [.058, -2.3, 'r', 1.3], [.07, 3.4, 'r', .8], [.082, -4.4, 'r', 2.6], [.09, 2.5, 's', 2.4], [-.06, -4, 'r', 2], [-.07, 3.6, 's', 2.9], [.02, 9, 'r', 3.4], [.045, -9.5, 'r', 3], [-.02, -8, 's', 4.4], [.065, 8.5, 't', 4.8]]) {
+  const uu = ((du % 1) + 1) % 1, p = curve.getPointAt(uu), t = curve.getTangentAt(uu), x = p.x + t.z * side, z = p.z - t.x * side;
+  const o = prop(kind === 's' ? gStone : kind === 't' ? gTree : gRock, size, x, z, R() * 6, kind === 'r' ? .3 : kind === 't' ? .04 : .12); if (o && kind === 's') { o.rotation.z = (R() - .5) * .22; o.rotation.x = (R() - .5) * .16; } blocked.push([x, z, kind === 'r' ? size * .7 : kind === 't' ? 1 : .9]); }
 for (let i = 0; i < 26; i++) { const near = i < 10, c = near ? at(U.field + (R() - .5) * .12) : null, x = near ? c.x + (R() - .5) * 26 : (R() - .5) * 110, z = near ? c.z + (R() - .5) * 26 : (R() - .5) * 110; if (pathDist(x, z) < 2.2 || x > 38 || Math.hypot(x, z) > 58) continue; const s = .7 + R() * R() * 3.2; prop(gRock, s, x, z, R() * 6, .3); blocked.push([x, z, s * .7]); }
 
 /* ---------- grass: every blade is real, and the wind goes through it in waves ---------- */
@@ -173,6 +189,7 @@ function step(dt, quiet) {
   if (quiet === 'snap' || cam.position.lengthSq() < 1) cam.position.copy(cp); else cam.position.lerp(cp, 1 - Math.exp(-4.5 * dt));
   look.set(kp.x, kp.y + (tall ? 1.05 : .9) + gateK * .2, kp.z); cam.lookAt(look); cam.position.y += Math.sin(T * .7) * .012;
   sun.position.copy(kp).addScaledVector(sunDir, 60); sun.target.position.copy(kp);
+  { const h = reduce ? Math.sin(T * .05) * .6 : T * .22 + Math.sin(T * .9) * .5; skyU.uT.value = reduce ? T * .15 : T; skyU.uH.value = h; const k = ((h / 6.2831853) % 1 + 1) % 1; HAZE.copy(HAZE0).offsetHSL(k, .05, 0).lerp(HAZE0, .45); }
   grassU.uT.value = T; grassU.uKid.value.copy(kp); pollen.material.uniforms.uT.value = T; pollen.material.uniforms.uC.value.copy(cam.position);
   postU.uT.value = T % 50; postU.uFade.value = fade; sound.tick(dt, WIND, Math.abs(v), 'foot');
   if (quiet !== true) { renderer.setRenderTarget(rt); renderer.render(scene, cam); renderer.setRenderTarget(null); renderer.render(postS, postC); }
@@ -182,5 +199,5 @@ function frame(now) { const dt = Math.min(.05, (now - last) / 1000 || .016); las
 renderer.compile(scene, cam); step(.016, 'snap'); fadeTo = 0; B.set(1); B.ready(begin);
 $('#hint').textContent = coarse ? 'swipe up to walk, again to run. drag sideways to look.' : 'scroll to walk, again to run. drag to look round.';
 window.PG = { THREE, scene, cam, kid, sound, get state() { return state; }, get u() { return u; }, begin, step, goTo,
-  shot(o = {}) { if (!o.gate && state === 'gate') { begin(); $('#gate').hidden = true; gateK = 0; } if (o.u != null) u = o.u; gear = o.gear ?? 1; touched = true; yaw = yawT = o.yaw ?? .5; pitch = o.pitch ?? .16; fade = fadeTo = 0; v = [-1.1, 0, 1.25, 3.1][gear + 1]; for (let i = 0; i < (o.n ?? 20); i++) { const k = u; step(1 / 30, true); u = k; } const k = u; step(1e-3, 'snap'); u = k; return [u, chap, renderer.info.render.triangles]; } };
+  shot(o = {}) { if (o.T != null) T = o.T; if (!o.gate && state === 'gate') { begin(); $('#gate').hidden = true; gateK = 0; } if (o.u != null) u = o.u; gear = o.gear ?? 1; touched = true; yaw = yawT = o.yaw ?? .5; pitch = o.pitch ?? .16; fade = fadeTo = 0; v = [-1.1, 0, 1.25, 3.1][gear + 1]; for (let i = 0; i < (o.n ?? 20); i++) { const k = u; step(1 / 30, true); u = k; } const k = u; step(1e-3, 'snap'); u = k; return [u, chap, renderer.info.render.triangles]; } };
 if (!window.PG_MANUAL) requestAnimationFrame(frame);

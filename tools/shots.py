@@ -22,7 +22,7 @@ async def main():
         for s in specs:
             if s == 'gate': await pg.wait_for_timeout(1500); r = await pg.evaluate('PG.shot({gate:true,gear:0,yaw:2.6})')
             else:
-                q = s.split(':'); f = lambda k, d=None: float(q[k]) if len(q) > k and q[k] else d; o = {'u': f(0), 'yaw': f(1, .5), 'pitch': f(2, .16), 'gear': int(f(3, 1))}
+                q = s.split(':'); f = lambda k, d=None: float(q[k]) if len(q) > k and q[k] else d; o = {'u': f(0), 'yaw': f(1, .5), 'pitch': f(2, .16), 'gear': int(f(3, 1)), 'T': f(4)}
                 r = await pg.evaluate('o => PG.shot(o)', o); await pg.wait_for_timeout(int(os.environ.get('WAIT', '1400')))
             if os.environ.get('UI') == '0': await pg.add_style_tag(content='.ui,.gate,.sheet{display:none!important}')
             ims.append((s, r, Image.open(io.BytesIO(await pg.screenshot(type='jpeg', quality=88)))))
